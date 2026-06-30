@@ -22,7 +22,6 @@ Each writeup covers **attack vector identification, payload development, exploit
 **278 labs total.** Working through them in order of complexity.
 **Burp Suite Pro · Turbo Intruder · Python · Kali Linux**
   
-  Targeting **PNPT-Professional**.
 
 > © 2026 Gurpreet Singh — [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). Feel free to reference for learning; don't submit as your own work.
 
@@ -38,10 +37,6 @@ Each writeup covers **attack vector identification, payload development, exploit
 | Path Traversal | 6 | 6 | ✅ Complete |
 | OS Command Injection | 5 | 5 | ✅ Complete |
 | Business Logic | 2 | 12 | 🔥 Active |
-| XSS | 0 | 30 | Q2 2026 |
-| Clickjacking | 0 | 4 | Q3 2026 |
-| HTTP Request Smuggling | 0 | 21 | 2027 |
-
 ---
 
 ## Completed Topics
