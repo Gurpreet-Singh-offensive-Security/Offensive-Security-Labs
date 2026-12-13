@@ -3,7 +3,7 @@
 <img src="https://capsule-render.vercel.app/api?type=waving&color=FFD700&height=200&section=header&text=Offensive%20Security%20Labs&fontSize=38&fontColor=1a1a1a&fontAlignY=40&desc=Gurpreet%20Singh%20%C2%B7%20PortSwigger%20Web%20Security%20Academy&descSize=14&descAlignY=62&descColor=8B0000" width="100%"/>
 
 [![Author](https://img.shields.io/badge/Author-Gurpreet%20Singh-blue?style=for-the-badge)](https://github.com/Gurpreet-Singh-offensive-Security)
-[![Labs](https://img.shields.io/badge/Labs%20Completed-48%2F278-success?style=for-the-badge)](https://github.com/Gurpreet-Singh-offensive-Security/Offensive-Security-Labs)
+[![Labs](https://img.shields.io/badge/Labs%20Completed-53%2F278-success?style=for-the-badge)](https://github.com/Gurpreet-Singh-offensive-Security/Offensive-Security-Labs)
 [![Focus](https://img.shields.io/badge/Current%20Focus-Access%20Control-red?style=for-the-badge)](https://github.com/Gurpreet-Singh-offensive-Security/Offensive-Security-Labs)
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg?style=for-the-badge)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
 
@@ -36,7 +36,7 @@ Each writeup covers **attack vector identification, payload development, exploit
 | SQL Injection | 18 | 18 | ✅ Complete |
 | Path Traversal | 6 | 6 | ✅ Complete |
 | OS Command Injection | 5 | 5 | ✅ Complete |
-| Business Logic | 2 | 12 | 🔥 Active |
+| Business Logic | 5 | 12 | 🚧 In Progress |
 ---
 
 ## Completed Topics
@@ -45,7 +45,7 @@ Each writeup covers **attack vector identification, payload development, exploit
 <summary><b>Authentication — 14/14</b></summary>
 <br>
 
-All 14 labs, Apprentice through Expert. Enumeration, brute force bypass, MFA logic flaws, session cookie attacks, password reset vulnerabilities. The [README](./Authentication/) has full technique breakdowns and the attack patterns I kept open while working through the harder ones.
+All 14 labs, Apprentice through Expert. Enumeration, brute force bypass, MFA logic flaws, session cookie attacks, password reset vulnerabilities. The [README](./labs/Server-Side/AUTHENTICATION/) has full technique breakdowns and the attack patterns I kept open while working through the harder ones.
 
 </details>
 

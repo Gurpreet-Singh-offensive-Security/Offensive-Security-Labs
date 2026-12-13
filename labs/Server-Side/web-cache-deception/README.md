@@ -294,10 +294,10 @@ Do them in order. Labs 1–2 build the core mental model — without understandi
 - [James Kettle — Practical Web Cache Poisoning (Black Hat 2018)](https://portswigger.net/research/practical-web-cache-poisoning) — closely related, worth reading together
 
 Other series in this repo:
-- [SQL Injection](../SQL-Injection/) — 18 labs done
+- [SQL Injection](../SQL%20Injection/) — 18 labs done
 - [Authentication Vulnerabilities](../AUTHENTICATION/) — 14 labs done
 - [OS Command Injection](../OS-Command-Injection/) — 5 labs done
-- [Path Traversal](../Path-Traversal/) — 6 labs done
+- [Path Traversal](../Path%20Traversal/) — 6 labs done
 - XSS — in progress
 - Access Control — in progress
 

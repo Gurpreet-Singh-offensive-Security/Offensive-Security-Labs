@@ -304,7 +304,7 @@ Do them in order. Lab 1 shows you what successful injection looks like when you 
 Other series in this repo:
 - [Authentication Vulnerabilities](../AUTHENTICATION/) — 14 labs done
 - [Web Cache Deception](../web-cache-deception/) — 5 labs done
-- [Path Traversal](../Path-Traversal/) — 6 labs done
+- [Path Traversal](../Path%20Traversal/) — 6 labs done
 - SQL Injection — in progress
 
 ---
