@@ -78,6 +78,10 @@ Two distinct administrative interfaces were reachable without credentials:
 
    The sign-in page for `Domain_base_domain` was served directly to the public internet. The presence of a live `ADMINCONSOLESESSION` cookie for anonymous visitors confirms the backend was issuing administrative session state before authentication.
 
+   **Figure 1** — the exposed EM sign-in page:
+
+   ![Oracle Enterprise Manager Fusion Middleware Control 12c login page publicly accessible at itims.bia.gov/em](./oracle-em-login-exposed.jpg)
+
 2. **Oracle WebLogic Server Administration Console 12c**
 
    ```
@@ -97,6 +101,10 @@ Two distinct administrative interfaces were reachable without credentials:
        WebLogic Server Version: 12.2.1.3.0
    </div>
    ```
+
+   **Figure 2** — the console loading unauthenticated (Burp request + browser):
+
+   ![Burp Suite request to /console/login/LoginForm.jsp returning the WebLogic Server Administration Console 12c unauthenticated](./weblogic-console-unauthenticated.jpg)
 
 ### 4.2 Access control failure
 
@@ -133,17 +141,12 @@ A public-facing WebLogic admin console on an EOL version with weaponised public 
 
 ## 6. Evidence
 
-**Figure 1** — Oracle Enterprise Manager Fusion Middleware Control 12c sign-in page publicly reachable at `itims.bia.gov/em/faces/targetauth/emasLogin`:
+The primary evidence is embedded directly in the analysis above:
 
-<p align="center">
-  <img src="./oracle-em-login-exposed.jpg" alt="Oracle Enterprise Manager Fusion Middleware Control 12c login page publicly accessible at itims.bia.gov/em" width="760">
-</p>
+- **Figure 1** (Section 4.1) — Oracle Enterprise Manager sign-in page publicly reachable at `itims.bia.gov/em/faces/targetauth/emasLogin` — [view full image](./oracle-em-login-exposed.jpg)
+- **Figure 2** (Section 4.1) — direct request to `/console/login/LoginForm.jsp` returning `WebLogic Server Version: 12.2.1.3.0`, with the Administration Console 12c loading unauthenticated — [view full image](./weblogic-console-unauthenticated.jpg)
 
-**Figure 2** — Direct request to `/console/login/LoginForm.jsp` in Burp Suite returning `WebLogic Server Version: 12.2.1.3.0`, with the WebLogic Server Administration Console 12c loading unauthenticated in the browser:
-
-<p align="center">
-  <img src="./weblogic-console-unauthenticated.jpg" alt="Burp Suite request to /console/login/LoginForm.jsp returning the WebLogic Server Administration Console 12c unauthenticated" width="960">
-</p>
+Supporting evidence included in the original disclosure: raw HTTP request/response pairs, the `ADMINCONSOLESESSION` cookie observation, and proof-of-concept screenshots.
 
 ---
 

@@ -30,6 +30,10 @@
 
 > **No real customer accounts were touched during this testing.** All testing used the researcher's own test account.
 
+**Figure 1** — HackerOne programme response acknowledging the technical validity of the research:
+
+![HackerOne response email: we acknowledge the technical validity of your research — OTP Brute-Force and Race Condition Bypass on myboseid.bose.com leads to Account Takeover](./hackerone-bose-otp-triage.png)
+
 ---
 
 ## 1. Summary
@@ -345,13 +349,9 @@ Every customer using this login portal is potentially at risk. The attack is **f
 
 ## 10. Evidence
 
-**Figure 1** — HackerOne programme response acknowledging the technical validity of the research:
+- **Figure 1** (top of report) — HackerOne programme response: *"we acknowledge the technical validity of your research"* — [view full image](./hackerone-bose-otp-triage.png)
 
-<p align="center">
-  <img src="./hackerone-bose-otp-triage.png" alt="HackerOne response email: we acknowledge the technical validity of your research — OTP Brute-Force and Race Condition Bypass on myboseid.bose.com leads to Account Takeover" width="960">
-</p>
-
-> The original submission additionally included Burp Suite screenshots for every claim: scope configuration with all four in-scope domains, the `X-HackerOne-Research` attribution header in the intercept view, the Repeater lockout response with the `2,478 bytes` reference measurement, and the full Turbo Intruder results table showing all four response types across the 50-request batch.
+The original submission additionally included Burp Suite screenshots for every claim: scope configuration with all four in-scope domains, the `X-HackerOne-Research` attribution header in the intercept view, the Repeater lockout response with the `2,478 bytes` reference measurement, and the full Turbo Intruder results table showing all four response types across the 50-request batch.
 
 ---
 
