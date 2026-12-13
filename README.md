@@ -41,7 +41,7 @@ Each writeup covers **attack vector identification, payload development, exploit
 
 ## 🏆 Notable Findings
 
-*Bug bounty and responsible disclosure track record — real targets, verified impact, full methodology. Newest first.*
+*Bug bounty and responsible disclosure track record — real targets, verified impact. Newest first.*
 
 ### 1. Unauthenticated Oracle WebLogic Admin Console Exposed — Live U.S. Federal (.gov) Server
 
@@ -54,37 +54,17 @@ Each writeup covers **attack vector identification, payload development, exploit
 
 </div>
 
-While conducting independent security research, I identified and responsibly disclosed a critical vulnerability chain on [**itims.bia.gov**](http://itims.bia.gov) — a live U.S. Bureau of Indian Affairs federal government server.
+Critical, unauthenticated exposure of the Oracle WebLogic Administration Console 12c on [**itims.bia.gov**](http://itims.bia.gov) — a live U.S. Bureau of Indian Affairs `.gov` server. EOL platform, CVSS 9.8 unauthenticated RCE chain (CVE-2020-14882 · CVE-2020-14883 · CVE-2019-2725), no WAF, no IP restriction. Stopped at version disclosure; reported via Bugcrowd VDP — endpoint removed after submission.
 
-**Methodology:**
+**📄 Full report:** [FINDING-1.md — Unauthenticated WebLogic Admin Console Exposure](./assets/findings/FINDING-1.md) · **Recon:** `subfinder` · `httpx` · `gobuster` · `Burp Suite Professional` · `Firefox DevTools`
 
-1. **Passive subdomain enumeration** → identified [**itims.bia.gov**](http://itims.bia.gov) as a live Oracle HTTPS Server target.
-2. **Directory enumeration** → discovered `/em` endpoint publicly accessible.
-3. **Browser DevTools analysis** → confirmed Oracle ADF Alta Desktop theme, Linux x86_64, `ADMINCONSOLESESSION` cookie exposed to unauthenticated visitors — admin backend serving requests directly to the public.
-4. **Burp Suite path manipulation** → arbitrary sub-paths under `/em/faces/targetauth/` returning `HTTP 200 OK` — no access control at the routing layer.
-5. **Direct request to `/console/login/LoginForm.jsp`** → Oracle WebLogic Administration Console 12c loaded publicly with zero authentication.
+**📸 Evidence:**
 
-**Impact:**
+<img src="./assets/findings/oracle-em-login-exposed.jpg" width="700" alt="Oracle Enterprise Manager Fusion Middleware Control 12c login page publicly accessible at itims.bia.gov/em">
 
-WebLogic Server Version **12.2.1.3.0** — End of Life.
+<br>
 
-| CVE | CVSS | Description |
-|:----|:----:|:------------|
-| [CVE-2020-14882](https://nvd.nist.gov/vuln/detail/CVE-2020-14882) | **9.8** Critical | Unauthenticated authentication bypass |
-| [CVE-2020-14883](https://nvd.nist.gov/vuln/detail/CVE-2020-14883) | **7.2** High | RCE chained → full unauthenticated RCE |
-| [CVE-2019-2725](https://nvd.nist.gov/vuln/detail/CVE-2019-2725) | **9.8** Critical | Unauthenticated RCE via deserialization |
-
-A public-facing WebLogic admin console on an EOL version with weaponised public RCE exploits. On a .gov. No WAF. No IP restriction. No VPN.
-
-**What I did:** Stopped at version disclosure. No exploitation. No data accessed.
-
-Submitted a full technical report via Bugcrowd VDP with CVE analysis, HTTP evidence, and proof-of-concept screenshots.
-
-**The outcome:** The admin console endpoint was taken down after submission. Closed as *"not reproducible"* — the endpoint was fixed, but the finding was never formally acknowledged. The Bugcrowd timestamp is May 24, 2026; the endpoint went down shortly after. Draw your own conclusions.
-
-**📄 Full technical report:** [FINDING-1.md — Unauthenticated WebLogic Admin Console Exposure](./assets/findings/FINDING-1.md)
-
-**Recon stack:** `subfinder` · `httpx` · `gobuster` · `Burp Suite Professional` · `Firefox DevTools`
+<img src="./assets/findings/weblogic-console-unauthenticated.jpg" width="700" alt="Burp Suite request to /console/login/LoginForm.jsp returning the WebLogic Server Administration Console 12c unauthenticated">
 
 #BugBounty #ResponsibleDisclosure #OffensiveSecurity #PenetrationTesting #WebAppSec #CyberSecurity #OracleWebLogic #CVE #RedTeam #InfoSec
 
@@ -101,16 +81,49 @@ Submitted a full technical report via Bugcrowd VDP with CVE analysis, HTTP evide
 
 </div>
 
-Submitted to the **Bose Corporation VDP on HackerOne** — three stacked flaws in the email OTP verification at [**myboseid.bose.com**](https://myboseid.bose.com) (Azure AD B2C) enabling unlimited guessing of any user's 6-digit OTP → **account takeover** with zero victim interaction:
+Three stacked flaws in the email OTP verification at [**myboseid.bose.com**](https://myboseid.bose.com) (Azure AD B2C) — IP-only rate limiting, late account lockout, and a non-atomic attempt counter proven by a 50-request Turbo Intruder race — enabling unlimited 6-digit OTP guessing → **account takeover** with zero victim interaction. CVSS 3.1 **7.5** · **CWE-307** · HackerOne triage: *"…we acknowledge the technical validity of your research."*
 
-1. **IP-only rate limiting** — 5 wrong attempts per IP; the counter resets completely on IP rotation.
-2. **Account lockout engages far too late** — only after hundreds of attempts across rotated IPs, against a 1,000,000-code keyspace.
-3. **Non-atomic attempt counter (race condition)** — 50 concurrent requests via Turbo Intruder returned **four distinct response types** (2,478 / 2,518 / 2,500 / 1,013 bytes): `UserMessageIfInternalError` proving counter corruption, plus ~12 requests returning plain `UserMessageIfInvalidCode` — **evaluated with zero rate limiting applied**.
+**📄 Full report:** [FINDING-2.md — OTP Brute-Force Protection Bypass via Race Condition & IP-Based Rate Limit Evasion](./assets/findings/FINDING-2.md)
 
-**HackerOne response:** *"…we acknowledge the technical validity of your research."*
-**CWE-307** · CVSS 3.1 **7.5** · Every request carried the `X-HackerOne-Research` attribution header · Tested on own test account only.
+**📸 Evidence:**
 
-**📄 Full technical report:** [FINDING-2.md — OTP Brute-Force Protection Bypass via Race Condition & IP-Based Rate Limit Evasion](./assets/findings/FINDING-2.md)
+<img src="./assets/findings/hackerone-bose-otp-triage.png" width="700" alt="HackerOne response: we acknowledge the technical validity of your research">
+
+<br>
+
+<img src="./assets/findings/bose-scope-config-1.png" width="700" alt="Burp Suite scope configuration showing all four Bose domains in scope">
+
+<br>
+
+<img src="./assets/findings/bose-scope-config-2.png" width="700" alt="Second view of the Burp scope configuration — Azure B2C tenant and AWS CDN enabled">
+
+<br>
+
+<img src="./assets/findings/bose-attribution-header.png" width="700" alt="Burp Proxy intercept view with X-HackerOne-Research: GURPREET SINGH attribution header">
+
+<br>
+
+<img src="./assets/findings/bose-login-verification-sent.png" width="700" alt="Bose login page with verification code sent, valid for 5 minutes">
+
+<br>
+
+<img src="./assets/findings/bose-repeater-maxretry-lockout.png" width="700" alt="Burp Repeater MaxRetry lockout response with 2,478 bytes reference measurement">
+
+<br>
+
+<img src="./assets/findings/bose-turbointruder-setup.png" width="700" alt="Turbo Intruder race gate setup with Python script">
+
+<br>
+
+<img src="./assets/findings/bose-ti-results-maxretry.png" width="700" alt="Turbo Intruder results — MaxRetryAttempted responses">
+
+<br>
+
+<img src="./assets/findings/bose-ti-results-internal-error.png" width="700" alt="Turbo Intruder results — UserMessageIfInternalError from race condition">
+
+<br>
+
+<img src="./assets/findings/bose-ti-results-invalid-code.png" width="700" alt="Turbo Intruder results — UserMessageIfInvalidCode with zero rate limiting">
 
 #BugBounty #HackerOne #RaceCondition #OTPBruteForce #AccountTakeover #AzureADB2C #RateLimitBypass #WebAppSec
 
