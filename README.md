@@ -98,6 +98,38 @@ Submitted a full technical report via Bugcrowd VDP with CVE analysis, HTTP evide
 
 ---
 
+### 2. OTP Brute-Force & Race Condition Bypass → Account Takeover — Bose Identity Portal
+
+<div align="center">
+
+![Target](https://img.shields.io/badge/Target-myboseid.bose.com-1A1A1A?style=for-the-badge&logo=bluetooth&logoColor=white)
+![Severity](https://img.shields.io/badge/Severity-High%20CVSS%203.1%207.5-FF4444?style=for-the-badge)
+![Programme](https://img.shields.io/badge/Programme-HackerOne%20VDP-494649?style=for-the-badge&logo=hackerone&logoColor=white)
+![Reported](https://img.shields.io/badge/Reported-Feb%2023%2C%202026-0D6EFD?style=for-the-badge)
+
+</div>
+
+Submitted to the **Bose Corporation VDP on HackerOne** — three stacked flaws in the email OTP verification at [**myboseid.bose.com**](https://myboseid.bose.com) (Azure AD B2C) enabling unlimited guessing of any user's 6-digit OTP → **account takeover** with zero victim interaction:
+
+1. **IP-only rate limiting** — 5 wrong attempts per IP; the counter resets completely on IP rotation.
+2. **Account lockout engages far too late** — only after hundreds of attempts across rotated IPs, against a 1,000,000-code keyspace.
+3. **Non-atomic attempt counter (race condition)** — 50 concurrent requests via Turbo Intruder returned **four distinct response types** (2,478 / 2,518 / 2,500 / 1,013 bytes): `UserMessageIfInternalError` proving counter corruption, plus ~12 requests returning plain `UserMessageIfInvalidCode` — **evaluated with zero rate limiting applied**.
+
+**HackerOne response:** *"…we acknowledge the technical validity of your research."*
+**CWE-307** · CVSS 3.1 **7.5** · Every request carried the `X-HackerOne-Research` attribution header · Tested on own test account only.
+
+**📄 Full technical report:** [FINDING-2.md — OTP Brute-Force Protection Bypass via Race Condition & IP-Based Rate Limit Evasion](./assets/findings/FINDING-2.md)
+
+**Evidence:**
+
+<p align="center">
+  <img src="./assets/findings/hackerone-bose-otp-triage.png" alt="HackerOne response email: we acknowledge the technical validity of your research" width="860">
+</p>
+
+#BugBounty #HackerOne #RaceCondition #OTPBruteForce #AccountTakeover #AzureADB2C #RateLimitBypass #WebAppSec
+
+---
+
 ## Completed Topics
 
 <details>
