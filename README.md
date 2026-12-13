@@ -47,7 +47,7 @@ Each writeup covers **attack vector identification, payload development, exploit
 
 Critical (CVSS 9.8) — `itims.bia.gov` · reported via Bugcrowd VDP · endpoint removed after submission.
 
-**→ [Open full report: FINDING-1.md](./assets/findings/FINDING-1.md)**
+**→ [Open full report: FINDING-1.md](./assets/findings/FINDING-1/FINDING-1.md)**
 
 ---
 
@@ -55,7 +55,7 @@ Critical (CVSS 9.8) — `itims.bia.gov` · reported via Bugcrowd VDP · endpoint
 
 High (CVSS 7.5) — `myboseid.bose.com` · HackerOne VDP · *"…we acknowledge the technical validity of your research."*
 
-**→ [Open full report: FINDING-2.md](./assets/findings/FINDING-2.md)**
+**→ [Open full report: FINDING-2.md](./assets/findings/FINDING-2/FINDING-2.md)**
 
 ---
 
