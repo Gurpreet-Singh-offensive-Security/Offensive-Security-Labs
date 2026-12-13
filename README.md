@@ -82,6 +82,8 @@ Submitted a full technical report via Bugcrowd VDP with CVE analysis, HTTP evide
 
 **The outcome:** The admin console endpoint was taken down after submission. Closed as *"not reproducible"* — the endpoint was fixed, but the finding was never formally acknowledged. The Bugcrowd timestamp is May 24, 2026; the endpoint went down shortly after. Draw your own conclusions.
 
+**📄 Full technical report:** [FINDING-1.md — Unauthenticated WebLogic Admin Console Exposure](./assets/findings/FINDING-1.md)
+
 **Evidence:**
 
 <p align="center">
