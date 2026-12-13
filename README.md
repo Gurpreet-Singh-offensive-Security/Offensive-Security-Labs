@@ -84,14 +84,6 @@ Submitted a full technical report via Bugcrowd VDP with CVE analysis, HTTP evide
 
 **📄 Full technical report:** [FINDING-1.md — Unauthenticated WebLogic Admin Console Exposure](./assets/findings/FINDING-1.md)
 
-**Evidence:**
-
-<p align="center">
-  <img src="./assets/findings/oracle-em-login-exposed.jpg" alt="Oracle Enterprise Manager Fusion Middleware Control 12c login page publicly accessible at itims.bia.gov/em" width="720">
-  <br><br>
-  <img src="./assets/findings/weblogic-console-unauthenticated.jpg" alt="Burp Suite request to /console/login/LoginForm.jsp returning the WebLogic Server Administration Console 12c unauthenticated" width="920">
-</p>
-
 **Recon stack:** `subfinder` · `httpx` · `gobuster` · `Burp Suite Professional` · `Firefox DevTools`
 
 #BugBounty #ResponsibleDisclosure #OffensiveSecurity #PenetrationTesting #WebAppSec #CyberSecurity #OracleWebLogic #CVE #RedTeam #InfoSec
@@ -119,12 +111,6 @@ Submitted to the **Bose Corporation VDP on HackerOne** — three stacked flaws i
 **CWE-307** · CVSS 3.1 **7.5** · Every request carried the `X-HackerOne-Research` attribution header · Tested on own test account only.
 
 **📄 Full technical report:** [FINDING-2.md — OTP Brute-Force Protection Bypass via Race Condition & IP-Based Rate Limit Evasion](./assets/findings/FINDING-2.md)
-
-**Evidence:**
-
-<p align="center">
-  <img src="./assets/findings/hackerone-bose-otp-triage.png" alt="HackerOne response email: we acknowledge the technical validity of your research" width="860">
-</p>
 
 #BugBounty #HackerOne #RaceCondition #OTPBruteForce #AccountTakeover #AzureADB2C #RateLimitBypass #WebAppSec
 
