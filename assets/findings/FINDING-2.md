@@ -48,7 +48,7 @@ Three separate flaws stack on top of each other:
 | **2** | **Account-level lockout engages far too late** | An account lockout exists, but only triggers after a large number of attempts spread across many rotated IPs — by which point the attacker has already had hundreds of guesses against a 1,000,000-keyspace. |
 | **3** | **Non-atomic attempt counter (race condition)** | 50 concurrent requests fired at the `VerifyCode` endpoint via Turbo Intruder produced **four different response types — including internal server errors** — direct proof the attempt counter is not atomic. Some requests were evaluated with **zero rate limiting applied**. |
 
-Every claim below is backed by concrete, objective evidence: exact byte counts cross-matched between Burp Repeater and the Turbo Intruder results table, verbatim server error codes, and reproducible steps.
+Every claim below is backed by concrete, objective evidence: exact byte counts cross-matched between Burp Repeater and the Turbo Intruder results table, verbatim server error codes, and reproducible steps. **Ten figures** are embedded directly in the analysis.
 
 ---
 
@@ -75,6 +75,22 @@ This header was confirmed in the Burp Proxy intercept view (Inspector panel: `X-
 
 All four Bose domains were added as in-scope targets in Burp Suite scope configuration with subdomains included.
 
+**Figure 2** — Burp Suite scope configuration: all four Bose domains added as in-scope targets with subdomains included:
+
+![Burp Suite Target scope configuration showing www.bose.com, myboseid.bose.com, boseprodb2c.onmicrosoft.com and main.static.aad.prod.b2c.aws.bose.com with subdomains included](./bose-scope-config-1.png)
+
+**Figure 3** — Second view of the same scope config — all four domains visible and enabled, including the Azure B2C tenant and the AWS static asset CDN:
+
+![Second view of Burp scope configuration showing all four enabled Bose domains including the Azure B2C tenant and AWS static asset CDN](./bose-scope-config-2.png)
+
+### 2.3 Attribution header proof
+
+**Figure 4** — Burp Proxy intercept view: line 10 carries `X-HackerOne-Research: GURPREET SINGH`, confirmed by the Inspector panel (Selected text and Decoded from both show the header value):
+
+![Burp Proxy intercept view with X-HackerOne-Research: GURPREET SINGH highlighted in the request and confirmed in the Inspector panel](./bose-attribution-header.png)
+
+This header was in all 58 request headers for every request sent — fully authorised testing, nothing hidden.
+
 ---
 
 ## 3. The OTP Flow
@@ -100,7 +116,9 @@ All four Bose domains were added as in-scope targets in Burp Suite scope configu
 | **OTP format** | 6 digits numeric only — `000000`–`999999` — exactly **1,000,000 possibilities** |
 | **OTP valid for** | 5 minutes |
 
-Backend confirmed as the live Azure AD B2C stack: `HTTP/2 200`, `X-Build: 1.1.623.0`, `X-Frame-Options: DENY`.
+**Figure 5** — The Bose login page after submitting the test email: verification code sent, green check confirming acceptance, *"This code is valid for 5 minutes"* — with the full B2C flow visible in Burp HTTP history (Row 52: main page load, 333,018 bytes HTML; Row 51: 2,095-byte JSON CSRF token exchange; response `HTTP/2 200`, `X-Build: 1.1.623.0`, `X-Frame-Options: DENY` — the live Azure AD B2C backend):
+
+![Bose Sign In or Join My Bose page with test email accepted and verification code sent, valid for 5 minutes, alongside Burp HTTP history of the B2C flow](./bose-login-verification-sent.png)
 
 ---
 
@@ -108,9 +126,13 @@ Backend confirmed as the live Azure AD B2C stack: `HTTP/2 200`, `X-Build: 1.1.62
 
 **SEVERITY: HIGH**
 
-### 4.1 Lockout after 5 attempts (same IP)
+### 4.1 What I did
 
-Submitting the wrong OTP (`123456`) repeatedly from one IP in Burp Repeater — after exactly **5 wrong attempts** the server returned:
+Burp Repeater was loaded with the `VerifyCode` POST request, and the wrong OTP (`123456`) was submitted repeatedly from the same IP to determine: how many wrong attempts are allowed, what the lockout response is, and whether the lockout is tied to the IP or the account.
+
+### 4.2 Lockout after 5 attempts (same IP)
+
+After exactly **5 wrong attempts** from the same IP the server returned:
 
 ```
 HTTP/2 400
@@ -128,9 +150,13 @@ X-Xss-Protection: 1; mode=block
 }
 ```
 
-> **Reference measurement:** the total size of this `MaxRetryAttempted` response was exactly **2,478 bytes** (Burp Repeater status bar: `2,478 bytes | 320 millis`). This number becomes the baseline for the race-condition analysis in Section 5.
+**Figure 6** — Burp Repeater at the moment the MaxRetry lockout is active: request body `&readonlyEmail=<test-account>&verificationCode=123456`, Inspector selection `UserMessageIfMaxRetryAttempted`, and the bottom status bar reading **`2,478 bytes | 320 millis`** — the confirmed total byte size of the lockout response:
 
-### 4.2 IP rotation resets the counter completely
+![Burp Repeater showing UserMessageIfMaxRetryAttempted lockout response with 2,478 bytes reference measurement in the status bar](./bose-repeater-maxretry-lockout.png)
+
+> **Reference measurement:** `2,478 bytes`. This number becomes the baseline for the race-condition analysis in Section 5.
+
+### 4.3 IP rotation resets the counter completely
 
 After the lockout, the VPN was switched to a different endpoint (new source IP) and the identical wrong-OTP request was replayed:
 
@@ -144,13 +170,13 @@ After the lockout, the VPN was switched to a different endpoint (new source IP) 
 
 **No lockout. No memory of the previous 5 attempts. Counter back to zero.** The lockout is **100% IP-based** — the account has no real-time lockout. Rotation of IPs yields unlimited guessing, and residential proxy services provide millions of IPs for a few dollars. This is trivially automatable.
 
-### 4.3 Account-level lockout triggers far too late
+### 4.4 Account-level lockout triggers far too late
 
 Continuing across multiple IP rotations and an extended period, an account-level lockout did eventually activate — but only after **a large number of total attempts across many different IP addresses**. In a real attack that means **hundreds of OTP guesses already consumed** before any account-level protection applies. With fast proxies and automation, thousands of codes are reachable before the account lockout becomes relevant.
 
 **Full picture:** IP lockout is bypassed by rotating IPs; account lockout exists but engages too late to stop a real attack; **there is no effective protection in place.**
 
-### 4.4 Why this is serious — the math
+### 4.5 Why this is serious — the math
 
 | Factor | Value |
 |:-------|:------|
@@ -168,9 +194,15 @@ Continuing across multiple IP rotations and an extended period, an account-level
 
 **SEVERITY: HIGH**
 
-### 5.1 Turbo Intruder setup
+### 5.1 Why this was tested
 
-The `VerifyCode` request was loaded into Turbo Intruder with `%s` in place of the OTP value:
+After confirming the IP-based lockout bypass, the next question was whether the rate-limiting endpoint itself has a race condition — if a bunch of requests arrive at the exact same millisecond, the server's counter can fail to keep up and some requests can slip through before it increments.
+
+### 5.2 Turbo Intruder setup
+
+**Figure 7** — Turbo Intruder setup: the `VerifyCode` request with the `%s` payload marker on line 20 (`&readonlyEmail=<test-account>&verificationCode=%s`) and the Python race script in the lower panel — `concurrentConnections=50`, `gate='race_bose'`, `range(50)`, `openGate('race_bose')`. Host `myboseid.bose.com`, port 443, HTTPS:
+
+![Turbo Intruder setup showing the %s payload marker in the VerifyCode request and the Python race script with concurrentConnections=50 and gate race_bose](./bose-turbointruder-setup.png)
 
 ```python
 def queueRequests(target, wordlists):
@@ -192,44 +224,28 @@ def handleResponse(req, interesting):
     table.add(req)
 ```
 
-```http
-POST /boseprodb2c.onmicrosoft.com/B2C_1A_SFCC_SUSI/SelfAsserted/DisplayControlAction/vbeta/emailVerificationControl/VerifyCode HTTP/2
-Host: myboseid.bose.com
-Content-Type: application/x-www-form-urlencoded; charset=UTF-8
-
-&readonlyEmail=<test-account>&verificationCode=%s
-```
-
 **Last-byte synchronisation:** all 50 requests are held at the final byte of the gate, then released simultaneously — hitting the server within the same TCP window, before the server can process any one of them and increment the counter.
 
-### 5.2 Results — four different response types from 50 identical concurrent requests
+### 5.3 Results — four different response types from 50 identical concurrent requests
 
 If rate limiting were correct and atomic, every response beyond the 5th would be the identical `MaxRetryAttempted` error at the identical size. Instead, **four completely different response lengths** came back:
 
 | Length | Error code | ~Count of 50 | What this means |
 |-------:|:-----------|:------------:|:----------------|
-| **2,478 bytes** | `UserMessageIfMaxRetryAttempted` | ~8 | Lockout applied — matches the exact size confirmed in Repeater. Counter reached limit for these. |
+| **2,478 bytes** | `UserMessageIfMaxRetryAttempted` | ~8 | Lockout applied — matches the exact size confirmed in Repeater (Figure 6). Counter reached limit for these. |
 | **2,518 bytes** | `UserMessageIfMaxRetryAttempted` | ~22 | Lockout applied — slightly larger response variant. Counter caught up for these. |
 | **2,500 bytes** | `UserMessageIfInternalError` | ~8 | **CRITICAL** — server crashed its own rate-limit logic. Non-atomic counter proven. |
 | **1,013 bytes** | `UserMessageIfInvalidCode` | ~12 | **CRITICAL** — OTP evaluated with **zero rate limiting**. Counter never incremented. Full lockout bypass. |
 
 **Four different response lengths from 50 identical concurrent requests. This is impossible if the counter is atomic. This is exactly what a race condition looks like.**
 
-#### Response Type 1 — 2,478 bytes — `UserMessageIfMaxRetryAttempted`
+#### Response Types 1 & 2 — 2,478 / 2,518 bytes — `UserMessageIfMaxRetryAttempted`
 
-Matches the Repeater reference value exactly (`2,478 bytes | 320 millis`). These requests hit the server after the counter had already reached its limit — the lockout applied correctly for these. Notably, Row 0 was among the *first* responses back, while other requests in the same simultaneous batch received completely different responses — proving counter state was already inconsistent from the very beginning of the race window.
+**Figure 8** — Turbo Intruder results table with Row 1 (payload `000028`) highlighted: the full table shows response lengths across the batch, with rows at **Length 2,518, Anomaly rank 3,645** carrying `UserMessageIfMaxRetryAttempted`:
 
-#### Response Type 2 — 2,518 bytes — `UserMessageIfMaxRetryAttempted` (variant)
+![Turbo Intruder results table with MaxRetryAttempted responses at 2,478 and 2,518 bytes visible across the 50-request batch](./bose-ti-results-maxretry.png)
 
-```json
-{
-  "status": "400",
-  "errorCode": "UserMessageIfMaxRetryAttempted",
-  "message": "You have exceeded the number of retries allowed."
-}
-```
-
-Also lockout responses, but 40 bytes larger than the Repeater baseline — a different response path or differing headers/cookies. The counter caught up for these, eventually.
+The 2,478-byte rows match the Repeater reference exactly (Figure 6). Row 0 was among the *first* responses back, while other requests in the same simultaneous batch received completely different responses — proving counter state was already inconsistent from the very beginning of the race window.
 
 #### Response Type 3 — 2,500 bytes — `UserMessageIfInternalError` (CRITICAL)
 
@@ -240,6 +256,10 @@ Also lockout responses, but 40 bytes larger than the Repeater baseline — a dif
   "message": "The service has encountered an internal error, please try again later."
 }
 ```
+
+**Figure 9** — Turbo Intruder results with Row 11 (payload `000042`) highlighted — **Length 2,500 bytes, Anomaly rank 1,013, Queue ID 43, Connection ID 48** — response body `UserMessageIfInternalError`:
+
+![Turbo Intruder results showing Row 11 payload 000042 at 2,500 bytes returning UserMessageIfInternalError from the race condition](./bose-ti-results-internal-error.png)
 
 **The most important response type in the report.** An internal server error means the server's own code threw an exception it could not handle. During a counter-increment operation, this only happens when **two concurrent requests read and write the same counter variable simultaneously**, leaving the counter in an undefined state — a textbook race condition. A correctly implemented atomic counter (Redis `INCR`, SQL transactions with proper locking) **cannot** produce an internal error from simultaneous reads and writes. Approximately **8–10 of the 50 concurrent requests crashed the server's own rate-limit logic** — direct, undeniable proof the counter is non-atomic.
 
@@ -253,9 +273,11 @@ Also lockout responses, but 40 bytes larger than the Repeater baseline — a dif
 }
 ```
 
-The normal wrong-code response — **no mention of rate limiting, no mention of retries**. The counter had not incremented for these requests at all; they **completely bypassed the lockout**. In a real attack, if the correct OTP had been in this group, the attacker would not receive a wrong-code error — they would receive a **successful login**. The rate limit would have done absolutely nothing.
+**Figure 10** — Turbo Intruder results table with the full 50 responses visible — the highlighted row returns a plain `UserMessageIfInvalidCode` at **1,013 bytes**: the OTP was evaluated normally with **zero rate limiting applied**. Batch stats: `Reqs: 50 · Queued: 0 · Duration: 4 · RPS: 13 · Connections: 100 · Retries: 0 · Fails: 0 · Completed`:
 
-**Batch stats:** `Reqs: 50 · Completed: 50 · Duration: 4s · RPS: 13 · Connections: 100 · Retries: 0 · Fails: 0`.
+![Turbo Intruder results showing UserMessageIfInvalidCode at 1,013 bytes — requests evaluated with zero rate limiting](./bose-ti-results-invalid-code.png)
+
+The normal wrong-code response — **no mention of rate limiting, no mention of retries**. The counter had not incremented for these requests at all; they **completely bypassed the lockout**. In a real attack, if the correct OTP had been in this group, the attacker would not receive a wrong-code error — they would receive a **successful login**. The rate limit would have done absolutely nothing.
 
 ---
 
@@ -340,24 +362,35 @@ Every customer using this login portal is potentially at risk. The attack is **f
 
 1. Request a verification code for a test email.
 2. Send the `VerifyCode` POST to **Turbo Intruder**; replace `verificationCode` with `%s`.
-3. Use the script from Section 5.1 (`concurrentConnections=50`, `gate='race_bose'`, `range(50)`).
+3. Use the script from Section 5.2 (`concurrentConnections=50`, `gate='race_bose'`, `range(50)`).
 4. Click **Attack** and observe four response lengths: **2,478 / 2,518 / 2,500 / 1,013 bytes**.
 5. `2,500` → `UserMessageIfInternalError` (rate-limit logic crashed).
 6. `1,013` → `UserMessageIfInvalidCode` (requests evaluated with zero rate limiting).
 
 ---
 
-## 10. Evidence
+## 10. Evidence Inventory
 
-- **Figure 1** (top of report) — HackerOne programme response: *"we acknowledge the technical validity of your research"* — [view full image](./hackerone-bose-otp-triage.png)
+All figures are embedded directly in the analysis above:
 
-The original submission additionally included Burp Suite screenshots for every claim: scope configuration with all four in-scope domains, the `X-HackerOne-Research` attribution header in the intercept view, the Repeater lockout response with the `2,478 bytes` reference measurement, and the full Turbo Intruder results table showing all four response types across the 50-request batch.
+| Figure | Section | Evidence |
+|:------:|:--------|:---------|
+| 1 | Top of report | HackerOne programme response — *"we acknowledge the technical validity of your research"* — [view image](./hackerone-bose-otp-triage.png) |
+| 2 | §2.2 | Burp scope configuration — all four in-scope Bose domains — [view image](./bose-scope-config-1.png) |
+| 3 | §2.2 | Second scope view — Azure B2C tenant + AWS CDN enabled — [view image](./bose-scope-config-2.png) |
+| 4 | §2.3 | Attribution header proof — `X-HackerOne-Research: GURPREET SINGH` in intercept view — [view image](./bose-attribution-header.png) |
+| 5 | §3.2 | Login page with verification code sent (5-minute window) + B2C flow in HTTP history — [view image](./bose-login-verification-sent.png) |
+| 6 | §4.2 | Repeater MaxRetry lockout — `2,478 bytes | 320 millis` reference — [view image](./bose-repeater-maxretry-lockout.png) |
+| 7 | §5.2 | Turbo Intruder race-gate setup — script + `%s` payload marker — [view image](./bose-turbointruder-setup.png) |
+| 8 | §5.3 | Results table — `MaxRetryAttempted` responses (2,478 / 2,518 bytes) — [view image](./bose-ti-results-maxretry.png) |
+| 9 | §5.3 | Row 11 — `UserMessageIfInternalError` (2,500 bytes) — counter corruption — [view image](./bose-ti-results-internal-error.png) |
+| 10 | §5.3 | `UserMessageIfInvalidCode` (1,013 bytes) — zero rate limiting applied — [view image](./bose-ti-results-invalid-code.png) |
 
 ---
 
 ## 11. Researcher Statement
 
-Testing was performed **exclusively against the researcher's own test account**. No real Bose customer accounts were touched, no data was collected, and no account takeover was actually performed. Testing stopped as soon as the evidence was sufficient to document the vulnerability.
+Testing was performed **exclusively against the researcher's own test account** (`test123playwithme@gmail.com`). No real Bose customer accounts were touched, no data was collected, and no account takeover was actually performed. Testing stopped as soon as the evidence was sufficient to document the vulnerability.
 
 Every claim is backed by concrete, objective evidence — the four distinct response lengths from the Turbo Intruder batch, the 2,478-byte reference value cross-matched from Repeater, the internal server errors from counter corruption, and the zero-rate-limited wrong-code responses together form a complete picture of the backend behaviour.
 
@@ -367,8 +400,8 @@ Every claim is backed by concrete, objective evidence — the four distinct resp
 
 | Date | Event |
 |:-----|:------|
-| **February 23, 2026** | Full vulnerability report submitted via the **Bose Corporation VDP on HackerOne** — CVSS 7.5, CWE-307, complete reproduction steps and evidence |
-| **Subsequently** | HackerOne programme response received: *"Thank you for your detailed report on the OTP vulnerabilities at `myboseid.bose.com`… we acknowledge the technical validity of your research."* |
+| **February 23, 2026** | Full vulnerability report submitted via the **Bose Corporation VDP on HackerOne** — CVSS 7.5, CWE-307, complete reproduction steps and evidence (Figures 1–10) |
+| **Subsequently** | HackerOne programme response received: *"Thank you for your detailed report on the OTP vulnerabilities at `myboseid.bose.com`… we acknowledge the technical validity of your research."* (Figure 1) |
 
 ---
 
