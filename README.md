@@ -39,6 +39,63 @@ Each writeup covers **attack vector identification, payload development, exploit
 | Business Logic | 5 | 12 | 🚧 In Progress |
 ---
 
+## 🏆 Notable Findings
+
+*Bug bounty and responsible disclosure track record — real targets, verified impact, full methodology. Newest first.*
+
+### 1. Unauthenticated Oracle WebLogic Admin Console Exposed — Live U.S. Federal (.gov) Server
+
+<div align="center">
+
+![Target](https://img.shields.io/badge/Target-itims.bia.gov-C74634?style=for-the-badge&logo=oracle&logoColor=white)
+![Severity](https://img.shields.io/badge/Severity-Critical%20CVSS%209.8-FF0000?style=for-the-badge)
+![Status](https://img.shields.io/badge/Status-Fixed%20after%20disclosure-00C853?style=for-the-badge)
+![Reported](https://img.shields.io/badge/Reported-May%2024%2C%202026-0D6EFD?style=for-the-badge)
+
+</div>
+
+While conducting independent security research, I identified and responsibly disclosed a critical vulnerability chain on [**itims.bia.gov**](http://itims.bia.gov) — a live U.S. Bureau of Indian Affairs federal government server.
+
+**Methodology:**
+
+1. **Passive subdomain enumeration** → identified [**itims.bia.gov**](http://itims.bia.gov) as a live Oracle HTTPS Server target.
+2. **Directory enumeration** → discovered `/em` endpoint publicly accessible.
+3. **Browser DevTools analysis** → confirmed Oracle ADF Alta Desktop theme, Linux x86_64, `ADMINCONSOLESESSION` cookie exposed to unauthenticated visitors — admin backend serving requests directly to the public.
+4. **Burp Suite path manipulation** → arbitrary sub-paths under `/em/faces/targetauth/` returning `HTTP 200 OK` — no access control at the routing layer.
+5. **Direct request to `/console/login/LoginForm.jsp`** → Oracle WebLogic Administration Console 12c loaded publicly with zero authentication.
+
+**Impact:**
+
+WebLogic Server Version **12.2.1.3.0** — End of Life.
+
+| CVE | CVSS | Description |
+|:----|:----:|:------------|
+| [CVE-2020-14882](https://nvd.nist.gov/vuln/detail/CVE-2020-14882) | **9.8** Critical | Unauthenticated authentication bypass |
+| [CVE-2020-14883](https://nvd.nist.gov/vuln/detail/CVE-2020-14883) | **7.2** High | RCE chained → full unauthenticated RCE |
+| [CVE-2019-2725](https://nvd.nist.gov/vuln/detail/CVE-2019-2725) | **9.8** Critical | Unauthenticated RCE via deserialization |
+
+A public-facing WebLogic admin console on an EOL version with weaponised public RCE exploits. On a .gov. No WAF. No IP restriction. No VPN.
+
+**What I did:** Stopped at version disclosure. No exploitation. No data accessed.
+
+Submitted a full technical report via Bugcrowd VDP with CVE analysis, HTTP evidence, and proof-of-concept screenshots.
+
+**The outcome:** The admin console endpoint was taken down after submission. Closed as *"not reproducible"* — the endpoint was fixed, but the finding was never formally acknowledged. The Bugcrowd timestamp is May 24, 2026; the endpoint went down shortly after. Draw your own conclusions.
+
+**Evidence:**
+
+<p align="center">
+  <img src="./assets/findings/oracle-em-login-exposed.jpg" alt="Oracle Enterprise Manager Fusion Middleware Control 12c login page publicly accessible at itims.bia.gov/em" width="720">
+  <br><br>
+  <img src="./assets/findings/weblogic-console-unauthenticated.jpg" alt="Burp Suite request to /console/login/LoginForm.jsp returning the WebLogic Server Administration Console 12c unauthenticated" width="920">
+</p>
+
+**Recon stack:** `subfinder` · `httpx` · `gobuster` · `Burp Suite Professional` · `Firefox DevTools`
+
+#BugBounty #ResponsibleDisclosure #OffensiveSecurity #PenetrationTesting #WebAppSec #CyberSecurity #OracleWebLogic #CVE #RedTeam #InfoSec
+
+---
+
 ## Completed Topics
 
 <details>
