@@ -17,7 +17,7 @@ it as a sensitive disclosure:
 - An active API key or credential visible in Burp output
 - A linked domain that has since been taken over
 
-**To report:** Email gskhalsa6245@gmail.com with the subject
+**To report:** Email research.infosec@proton.me with the subject
 `[OPSEC] Lab <number> — <brief description>`. Point to the
 file and screenshot. Do not open a public issue — I'll
 rewrite the Git history to scrub it.
@@ -57,4 +57,4 @@ educational research only. Do not use these against systems
 you don't own or lack explicit written permission to test.
 
 **Maintainer:** Gurpreet Singh — Offensive Security Researcher
-**Contact:** gskhalsa6245@gmail.com
+**Contact:** research.infosec@proton.me

@@ -26,7 +26,7 @@
 | **CWE** | [CWE-307: Improper Restriction of Excessive Authentication Attempts](https://cwe.mitre.org/data/definitions/307.html) |
 | **Status** | Submitted via HackerOne VDP — triage response received: *"we acknowledge the technical validity of your research"* |
 | **Classification** | Original submission marked *CONFIDENTIAL — For Bose Security Team Only*; published here by the author as a public portfolio record |
-| **Contact** | redteamofficer@gmail.com |
+| **Contact** | research.infosec@proton.me |
 
 > **No real customer accounts were touched during this testing.** All testing used the researcher's own test account.
 
@@ -390,7 +390,7 @@ All figures are embedded directly in the analysis above:
 
 ## 11. Researcher Statement
 
-Testing was performed **exclusively against the researcher's own test account** (`test123playwithme@gmail.com`). No real Bose customer accounts were touched, no data was collected, and no account takeover was actually performed. Testing stopped as soon as the evidence was sufficient to document the vulnerability.
+Testing was performed **exclusively against the researcher's own test account** (`research.infosec@proton.me`). No real Bose customer accounts were touched, no data was collected, and no account takeover was actually performed. Testing stopped as soon as the evidence was sufficient to document the vulnerability.
 
 Every claim is backed by concrete, objective evidence — the four distinct response lengths from the Turbo Intruder batch, the 2,478-byte reference value cross-matched from Repeater, the internal server errors from counter corruption, and the zero-rate-limited wrong-code responses together form a complete picture of the backend behaviour.
 
