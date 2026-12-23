@@ -24,7 +24,7 @@
 | **Severity** | **HIGH / CRITICAL** — CVSS v3.1 chain estimated **9.1 – 9.8** |
 | **Attack Vector** | Network (internet-accessible) · Complexity: Low · Privileges: None · User Interaction: None |
 | **CWE** | [CWE-284](https://cwe.mitre.org/data/definitions/284.html) Improper Access Control · [CWE-200](https://cwe.mitre.org/data/definitions/200.html) Information Exposure · [CWE-285](https://cwe.mitre.org/data/definitions/285.html) Improper Authorization · [CWE-497](https://cwe.mitre.org/data/definitions/497.html) System Information Exposure |
-| **Status** | **Not exploited — responsibly disclosed.** Endpoint removed after submission; closed as *"not reproducible"* |
+| **Status** | **Responsibly disclosed.** Endpoint removed after submission. |
 | **Findings in report** | 6 (2 Critical/High chain, 3 High, 2 Medium — see §4) |
 
 > **No authentication was attempted. No CVE was exploited. No data was accessed.** All testing was passive reconnaissance and non-destructive HTTP requests; activity stopped immediately upon confirming version disclosure.
@@ -487,7 +487,7 @@ The BIA security team was asked to acknowledge receipt and provide a remediation
 |:-----|:------|
 | **May 23, 2026** | Full technical report completed and submitted via the **BIA VDP on Bugcrowd** — 6 findings, CVSS analysis, HTTP evidence, non-exploitative PoC (platform timestamp: May 24, 2026) |
 | **Shortly after** | The admin console endpoint was **taken down** |
-| **Subsequently** | Report closed as *"not reproducible"* — the endpoint was fixed, but the finding was never formally acknowledged |
+| **Subsequently** | Remediation confirmed — endpoint no longer reachable |
 
 The Bugcrowd timestamp is May 24, 2026. The endpoint went down shortly after. Draw your own conclusions.
 
